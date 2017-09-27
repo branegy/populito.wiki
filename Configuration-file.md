@@ -16,12 +16,13 @@
 
 # Definition of the field may contain
 
-* Functions in form Function(<Parameters>). Parameters is a comma delimited list in format parameterName = parameterValue 
+* Functions in form Function(<Parameters>). Parameters is a comma delimited list in format parameterName = parameterValue. Parameter name should have format of the ID, and parameter value can be any valid expression.
+ 
 * Conditional expression: if <condition> then <expression> else <expression> end
 * Logical expressions: 'and' and 'or' are supported 
 * Math expressions: '+', '-', '/', '*', '^' (power)
 * Fields in expressions may be references with a dollar sign before, e.g. ModifiedBy: $CreatedBy. To reference field from a upstream table definition use 'parent.' prefix, e.g. $parent.FieldName 
-* Constants: strings, double and long values are supported as constant types. Strings are defined by double quotes.
+* Constants: strings, double and long values, null are supported as constant types. Strings are defined by double quotes.
   To escape double quote use '\'.
 * Lists are a comma valued list of expressions surrounded by square brackets
 
@@ -31,10 +32,10 @@
 >     ObjectID                    : Guid()
 >     CreatedBy                   : ListFromDatabase(query="select ObjectID from [User]")
 >     CreatedOn                   : Time(format="MM/dd/yyyy HH:mm:ss.000", min="1/1/2016 12:00:00.000", max=Now())
->     ModifiedBy                  : $CreatedBy
+>     ModifiedBy                  : if $ModifiedOn then $CreatedBy else null end
 > 
 >     # Multi-line field definition
->     ModifiedOn                  : {
+>     ModifiedOn(nulls=20)         : {
 >            Time(format="MM/dd/yyyy HH:mm:ss.000", 
 >                 min=$CreatedOn, 
 >                 max=Now())

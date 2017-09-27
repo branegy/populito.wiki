@@ -26,22 +26,21 @@
   To escape double quote use '\'.
 * Lists are a comma valued list of expressions surrounded by square brackets
 
-
 >     # Record ID will not be a part of output
 >     RecordID(transient=true)    : Sequence(start=1,step=1)
 >     ObjectID                    : Guid()
->     CreatedBy                   : ListFromDatabase(query="select ObjectID from [User]")
+>     CreatedBy                   : ListFromFile(file = "lists/Name-LastName.txt")
 >     CreatedOn                   : Time(format="MM/dd/yyyy HH:mm:ss.000", min="1/1/2016 12:00:00.000", max=Now())
->     ModifiedBy                  : if $ModifiedOn then $CreatedBy else null end
-> 
+>     ModifiedBy                  : if $ModifiedOn = null then null else ListFromFile(file = "lists/Name-LastName.txt") end
+>     
 >     # Multi-line field definition
 >     ModifiedOn(nulls=20)         : {
 >            Time(format="MM/dd/yyyy HH:mm:ss.000", 
 >                 min=$CreatedOn, 
 >                 max=Now())
 >     }
+>     
 >     # Most of the records should be active 
->     IsInactive                  : WeightedList ( values = [ 0, 1], weights = [ 5, 95 ] )
->     Description                 : Concat(list=[ "Auto-generated", $RecordID ])
+>     IsActive                    : WeightedList ( values = [ 0, 1], weights = [ 5, 95 ] )
+>     Description                 : Concat(list=[ "Auto-generated ", $RecordID ])
 >     SerialNumber(nulls=10)      : Regexp(pattern="[0-9]{6}")
-
